@@ -5,7 +5,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { trpc } from '@/lib/trpc';
-import VimeoEmbed, { VIMEO_THUMBS } from './VimeoEmbed';
+import VimeoEmbed, { VIMEO_THUMBS, useLiveVimeoThumbs } from './VimeoEmbed';
 
 // AutoplayVideo: plays when visible in viewport, pauses when not
 function AutoplayVideo({ src, aspectRatio, videoWidth, poster, style }: { src: string; aspectRatio?: string; videoWidth?: string; poster?: string; style?: React.CSSProperties }) {
@@ -463,7 +463,7 @@ export function PrototypesContent({ activeTags = [], onTagClick, initialExpanded
                                 {item.url ? (
                                   <>
                                     {item.type === 'video' ? (
-                                      <VimeoEmbed url={item.url} aspectRatio={(item as any).aspectRatio || '16/9'} videoWidth={(item as any).videoWidth} className="w-full h-full" />
+                                      <VimeoEmbed url={item.url} poster={(item as any).poster} aspectRatio={(item as any).aspectRatio || '16/9'} videoWidth={(item as any).videoWidth} className="w-full h-full" />
                                     ) : (
                                       <img
                                         src={item.url}
@@ -861,10 +861,10 @@ export function SocialContent({ activeTags = [], onTagClick, initialExpandedProj
                               ) : (
                                 (item as any).blackBg ? (
                                   <div style={{ height: rowH, width: `calc(${rowH}px * (16 / 9))`, background: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'height 0.2s ease, width 0.2s ease' }}>
-                                    <VimeoEmbed url={item.url} aspectRatio={ar} style={{ height: rowH, width: `calc(${rowH}px * (${ar.replace('/', ' / ')}))`, display: 'block', flexShrink: 0 }} />
+                                    <VimeoEmbed url={item.url} poster={(item as any).poster} aspectRatio={ar} style={{ height: rowH, width: `calc(${rowH}px * (${ar.replace('/', ' / ')}))`, display: 'block', flexShrink: 0 }} />
                                   </div>
                                 ) : (
-                                  <VimeoEmbed url={item.url} aspectRatio={ar} style={{ height: rowH, width: `calc(${rowH}px * (${ar.replace('/', ' / ')}))`, display: 'block', flexShrink: 0, transition: 'height 0.2s ease, width 0.2s ease' }} />
+                                  <VimeoEmbed url={item.url} poster={(item as any).poster} aspectRatio={ar} style={{ height: rowH, width: `calc(${rowH}px * (${ar.replace('/', ' / ')}))`, display: 'block', flexShrink: 0, transition: 'height 0.2s ease, width 0.2s ease' }} />
                                 )
                               )}
                             </>
@@ -1148,10 +1148,10 @@ export function SocialInteractiveContent({ activeTags = [], onTagClick, initialE
                           ) : (
                             (item as any).blackBg ? (
                               <div style={{ height: rowH, width: `calc(${rowH}px * (16 / 9))`, background: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'height 0.2s ease, width 0.2s ease' }}>
-                                <VimeoEmbed url={item.url} aspectRatio={ar} style={{ height: rowH, width: `calc(${rowH}px * (${ar.replace('/', ' / ')}))`, display: 'block', flexShrink: 0 }} />
+                                <VimeoEmbed url={item.url} poster={(item as any).poster} aspectRatio={ar} style={{ height: rowH, width: `calc(${rowH}px * (${ar.replace('/', ' / ')}))`, display: 'block', flexShrink: 0 }} />
                               </div>
                             ) : (
-                              <VimeoEmbed url={item.url} aspectRatio={ar} style={{ height: rowH, width: `calc(${rowH}px * (${ar.replace('/', ' / ')}))`, display: 'block', flexShrink: 0, transition: 'height 0.2s ease, width 0.2s ease' }} />
+                              <VimeoEmbed url={item.url} poster={(item as any).poster} aspectRatio={ar} style={{ height: rowH, width: `calc(${rowH}px * (${ar.replace('/', ' / ')}))`, display: 'block', flexShrink: 0, transition: 'height 0.2s ease, width 0.2s ease' }} />
                             )
                           )}
                         </>
@@ -1644,10 +1644,10 @@ export function CampaignContent({ activeTags = [], onTagClick, initialExpandedPr
                           ) : item.type === 'vimeo' ? (
                             (item as any).blackBg ? (
                               <div style={{ height: rowH, width: `calc(${rowH}px * (16 / 9))`, background: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'height 0.2s ease, width 0.2s ease' }}>
-                                <VimeoEmbed url={item.url} aspectRatio={ar} style={{ height: rowH, width: `calc(${rowH}px * (${ar.replace('/', ' / ')}))`, display: 'block', flexShrink: 0 }} />
+                                <VimeoEmbed url={item.url} poster={(item as any).poster} aspectRatio={ar} style={{ height: rowH, width: `calc(${rowH}px * (${ar.replace('/', ' / ')}))`, display: 'block', flexShrink: 0 }} />
                               </div>
                             ) : (
-                              <VimeoEmbed url={item.url} aspectRatio={ar} style={{ height: rowH, width: `calc(${rowH}px * (${ar.replace('/', ' / ')}))`, display: 'block', flexShrink: 0, transition: 'height 0.2s ease, width 0.2s ease' }} />
+                              <VimeoEmbed url={item.url} poster={(item as any).poster} aspectRatio={ar} style={{ height: rowH, width: `calc(${rowH}px * (${ar.replace('/', ' / ')}))`, display: 'block', flexShrink: 0, transition: 'height 0.2s ease, width 0.2s ease' }} />
                             )
                           ) : null}
                           <button onClick={() => {
@@ -1927,10 +1927,10 @@ export function BrandContent({ activeTags = [], onTagClick, initialExpandedProje
                               ) : (
                                 (item as any).blackBg ? (
                                   <div style={{ height: rowH, width: `calc(${rowH}px * (16 / 9))`, background: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'height 0.2s ease, width 0.2s ease' }}>
-                                    <VimeoEmbed url={item.url} aspectRatio={ar} style={{ height: rowH, width: `calc(${rowH}px * (${ar.replace('/', ' / ')}))`, display: 'block', flexShrink: 0 }} />
+                                    <VimeoEmbed url={item.url} poster={(item as any).poster} aspectRatio={ar} style={{ height: rowH, width: `calc(${rowH}px * (${ar.replace('/', ' / ')}))`, display: 'block', flexShrink: 0 }} />
                                   </div>
                                 ) : (
-                                  <VimeoEmbed url={item.url} aspectRatio={ar} style={{ height: rowH, width: `calc(${rowH}px * (${ar.replace('/', ' / ')}))`, display: 'block', flexShrink: 0, transition: 'height 0.2s ease, width 0.2s ease' }} />
+                                  <VimeoEmbed url={item.url} poster={(item as any).poster} aspectRatio={ar} style={{ height: rowH, width: `calc(${rowH}px * (${ar.replace('/', ' / ')}))`, display: 'block', flexShrink: 0, transition: 'height 0.2s ease, width 0.2s ease' }} />
                                 )
                               )}
                             </>
@@ -2004,14 +2004,14 @@ export function EventsContent({ activeTags = [], onTagClick, initialExpandedProj
       media: [
         { type: 'vimeo', url: 'https://player.vimeo.com/video/1250175904?badge=0&autopause=0&player_id=0&app_id=58479', videoWidth: 'min(640px, 70vw)', aspectRatio: '16/9' },
         { type: 'vimeo', url: 'https://player.vimeo.com/video/1250177324?badge=0&autopause=0&player_id=0&app_id=58479', videoWidth: 'min(640px, 70vw)', aspectRatio: '640/301' },
-        { type: 'image', url: '/assets/mc2026-still-01.jpg', maxWidth: '500px' },
         { type: 'vimeo', url: 'https://player.vimeo.com/video/1250177326?badge=0&autopause=0&player_id=0&app_id=58479', videoWidth: 'min(640px, 70vw)', aspectRatio: '16/9' },
+        { type: 'vimeo', url: 'https://player.vimeo.com/video/1250175783?badge=0&autopause=0&player_id=0&app_id=58479', videoWidth: 'min(640px, 70vw)', aspectRatio: '16/9' },
+        { type: 'vimeo', url: 'https://player.vimeo.com/video/1250175782?badge=0&autopause=0&player_id=0&app_id=58479', videoWidth: 'min(640px, 70vw)', aspectRatio: '16/9' },
+        { type: 'image', url: '/assets/mc2026-still-01.jpg', maxWidth: '500px' },
         { type: 'image', url: '/assets/mc2026-still-02.jpg', maxWidth: '500px' },
         { type: 'image', url: '/assets/mc2026-still-03.jpg', maxWidth: '500px' },
-        { type: 'vimeo', url: 'https://player.vimeo.com/video/1250175783?badge=0&autopause=0&player_id=0&app_id=58479', videoWidth: 'min(640px, 70vw)', aspectRatio: '16/9' },
         { type: 'image', url: '/assets/mc2026-still-04.jpg', maxWidth: '500px' },
         { type: 'image', url: '/assets/mc2026-still-05.jpg', maxWidth: '500px' },
-        { type: 'vimeo', url: 'https://player.vimeo.com/video/1250175782?badge=0&autopause=0&player_id=0&app_id=58479', videoWidth: 'min(640px, 70vw)', aspectRatio: '16/9' },
         { type: 'image', url: '/assets/mc2026-still-06.jpg', maxWidth: '500px' },
       ] as { type: string; url: string; [key: string]: any }[]
     },
@@ -2162,10 +2162,10 @@ export function EventsContent({ activeTags = [], onTagClick, initialExpandedProj
                               ) : (
                                 (item as any).blackBg ? (
                                   <div style={{ height: rowH, width: `calc(${rowH}px * (16 / 9))`, background: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'height 0.2s ease, width 0.2s ease' }}>
-                                    <VimeoEmbed url={item.url} aspectRatio={ar} style={{ height: rowH, width: `calc(${rowH}px * (${ar.replace('/', ' / ')}))`, display: 'block', flexShrink: 0 }} />
+                                    <VimeoEmbed url={item.url} poster={(item as any).poster} aspectRatio={ar} style={{ height: rowH, width: `calc(${rowH}px * (${ar.replace('/', ' / ')}))`, display: 'block', flexShrink: 0 }} />
                                   </div>
                                 ) : (
-                                  <VimeoEmbed url={item.url} aspectRatio={ar} style={{ height: rowH, width: `calc(${rowH}px * (${ar.replace('/', ' / ')}))`, display: 'block', flexShrink: 0, transition: 'height 0.2s ease, width 0.2s ease' }} />
+                                  <VimeoEmbed url={item.url} poster={(item as any).poster} aspectRatio={ar} style={{ height: rowH, width: `calc(${rowH}px * (${ar.replace('/', ' / ')}))`, display: 'block', flexShrink: 0, transition: 'height 0.2s ease, width 0.2s ease' }} />
                                 )
                               )}
                             </>
@@ -2757,6 +2757,8 @@ export function IndexContent({ onProjectClick }: { onProjectClick?: (sectionId: 
     return () => clearInterval(interval);
   }, [activeMediaStrip]);
 
+  const liveVimeoThumbs = useLiveVimeoThumbs();
+
   // Helper: extract a displayable thumbnail URL from a media item
   function getMediaThumb(item: { type: string; url: string; [key: string]: any }): { src: string; isVideo: boolean; aspectRatio?: string } {
     if (item.type === 'pair') return { src: item.url, isVideo: false };
@@ -2767,7 +2769,9 @@ export function IndexContent({ onProjectClick }: { onProjectClick?: (sectionId: 
       return { src: '', isVideo: true };
     }
     if (item.type === 'vimeo') {
+      if (item.poster) return { src: item.poster, isVideo: true, aspectRatio: item.aspectRatio };
       const m = item.url.match(/(?:vimeo\.com\/(?:video\/)?|player\.vimeo\.com\/video\/)(\d+)/);
+      if (m && liveVimeoThumbs[m[1]]) return { src: liveVimeoThumbs[m[1]], isVideo: true, aspectRatio: item.aspectRatio };
       if (m && VIMEO_THUMBS[m[1]]) return { src: VIMEO_THUMBS[m[1]], isVideo: true, aspectRatio: item.aspectRatio };
       return { src: '', isVideo: true };
     }
@@ -3120,14 +3124,14 @@ export function IndexContent({ onProjectClick }: { onProjectClick?: (sectionId: 
           media: [
             { type: 'vimeo', url: 'https://player.vimeo.com/video/1250175904?badge=0&autopause=0&player_id=0&app_id=58479' },
             { type: 'vimeo', url: 'https://player.vimeo.com/video/1250177324?badge=0&autopause=0&player_id=0&app_id=58479', aspectRatio: '640/301' },
-            { type: 'image', url: '/assets/mc2026-still-01.jpg' },
             { type: 'vimeo', url: 'https://player.vimeo.com/video/1250177326?badge=0&autopause=0&player_id=0&app_id=58479' },
+            { type: 'vimeo', url: 'https://player.vimeo.com/video/1250175783?badge=0&autopause=0&player_id=0&app_id=58479' },
+            { type: 'vimeo', url: 'https://player.vimeo.com/video/1250175782?badge=0&autopause=0&player_id=0&app_id=58479' },
+            { type: 'image', url: '/assets/mc2026-still-01.jpg' },
             { type: 'image', url: '/assets/mc2026-still-02.jpg' },
             { type: 'image', url: '/assets/mc2026-still-03.jpg' },
-            { type: 'vimeo', url: 'https://player.vimeo.com/video/1250175783?badge=0&autopause=0&player_id=0&app_id=58479' },
             { type: 'image', url: '/assets/mc2026-still-04.jpg' },
             { type: 'image', url: '/assets/mc2026-still-05.jpg' },
-            { type: 'vimeo', url: 'https://player.vimeo.com/video/1250175782?badge=0&autopause=0&player_id=0&app_id=58479' },
             { type: 'image', url: '/assets/mc2026-still-06.jpg' },
           ]
         },

@@ -12,8 +12,10 @@ export const VIMEO_THUMBS: Record<string, string> = {
   "1170893097": "https://i.vimeocdn.com/video/2130203355-a5822f448d14dc07a8bc402f27c5822fc4918379e10ca4b0e850b772ae779c0b-d_295x166?region=us",
   "1173692006": "https://i.vimeocdn.com/video/2134083349-bb0a9d35bf870ad38d66a282dc43526823957e508127ebc8ce86a6c7bcd721e6-d_295x166?region=us",
   "1173696908": "https://i.vimeocdn.com/video/2134089192-0409768a9e8635397183af47de442ebccaaf142e5be2ceb2eee285c10e420260-d_295x166?region=us",
-  "1250177324": "https://i.vimeocdn.com/video/2230750360-472197e20b45c3f778ecbb87fa43d530b43da40b2f26c93752721a2e0e41156e-d_640?region=us",
-  "1250177326": "https://i.vimeocdn.com/video/2230750311-ed48187400036551e936cecee711422f923a56a370d62de07d44c4283147ba5d-d_640?region=us",
+  // Meta Connect 2026
+  "1250177326": "https://i.vimeocdn.com/video/2230750311-ed48187400036551e936cecee711422f923a56a370d62de07d44c4283147ba5d-d_1280?region=us",
+  "1250175783": "https://i.vimeocdn.com/video/2230748438-45282791334af644318e1e19c85bf778b7224210f21ce5f6cb53b3d321c4b92f-d_1280?region=us",
+  "1250175782": "https://i.vimeocdn.com/video/2230748734-ca24e387fea077aaf34bb141ae39427af14ac601583da34e975e37b50485a6a2-d_1280?region=us",
   "1173696951": "https://i.vimeocdn.com/video/2134089259-dee39fb7539e45904b84bdbd9d3f9a6c5cfa92ef462724cac681d45de54ba256-d_295x166?region=us",
   "217187282": "https://i.vimeocdn.com/video/634340940-2747c287a28665f5a2bd40966f833f2db630a0ca68f7fc552bdb9a9db012bced-d_640?region=us",
   "217188315": "https://i.vimeocdn.com/video/634341866-154c6d2437e872f4c29ef75b31be294165fbe0b49b5a1f2fb44c27d3c51a4154-d_640?region=us",
@@ -55,7 +57,43 @@ export const VIMEO_THUMBS: Record<string, string> = {
   "508194471": "https://i.vimeocdn.com/video/1051815282-d4e9f4e3c60e8ef5acc3b3ba702ddd31a88ff5956eae3238a12b5489c25f5f6b-d_640?region=us",
 };
 
-function extractVimeoId(url: string): string {
+// Videos whose thumbnail is read live from Vimeo (oEmbed), so a thumbnail
+// changed in the Vimeo dashboard shows up on the site without a code change.
+export const LIVE_THUMB_IDS = new Set<string>([
+  "1250175904", // Meta Connect 2026 — Full Keynote
+  "1250177324", // Meta Connect 2026 — VR Glasses Reaction
+]);
+
+const liveThumbCache = new Map<string, Promise<string | null>>();
+
+export function fetchLiveVimeoThumb(id: string): Promise<string | null> {
+  let pending = liveThumbCache.get(id);
+  if (!pending) {
+    pending = fetch(`https://vimeo.com/api/oembed.json?url=${encodeURIComponent(`https://vimeo.com/${id}`)}&width=1280`)
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => (d && typeof d.thumbnail_url === 'string' ? d.thumbnail_url : null))
+      .catch(() => null);
+    liveThumbCache.set(id, pending);
+  }
+  return pending;
+}
+
+/** Resolves live thumbnails for all LIVE_THUMB_IDS; returns a map of id → url. */
+export function useLiveVimeoThumbs(): Record<string, string> {
+  const [thumbs, setThumbs] = useState<Record<string, string>>({});
+  useEffect(() => {
+    let cancelled = false;
+    LIVE_THUMB_IDS.forEach(id => {
+      fetchLiveVimeoThumb(id).then(url => {
+        if (!cancelled && url) setThumbs(prev => ({ ...prev, [id]: url }));
+      });
+    });
+    return () => { cancelled = true; };
+  }, []);
+  return thumbs;
+}
+
+export function extractVimeoId(url: string): string {
   const match = url.match(/(?:vimeo\.com\/(?:video\/)?|player\.vimeo\.com\/video\/)(\d+)/);
   return match ? match[1] : url.replace(/\D/g, '');
 }
@@ -66,15 +104,25 @@ interface VimeoEmbedProps {
   aspectRatio?: string;
   videoWidth?: string;
   style?: React.CSSProperties;
+  /** Custom thumbnail image; overrides the Vimeo default thumbnail */
+  poster?: string;
 }
 
-export default function VimeoEmbed({ url, className = '', aspectRatio = '16/9', videoWidth, style }: VimeoEmbedProps) {
+export default function VimeoEmbed({ url, className = '', aspectRatio = '16/9', videoWidth, style, poster }: VimeoEmbedProps) {
   const [playing, setPlaying] = useState(false);
   const [showFallback, setShowFallback] = useState(false);
   const [thumbLoaded, setThumbLoaded] = useState(false);
   const fallbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const videoId = extractVimeoId(url);
-  const thumb = VIMEO_THUMBS[videoId] || null;
+  const isLive = LIVE_THUMB_IDS.has(videoId);
+  const [liveThumb, setLiveThumb] = useState<string | null>(null);
+  useEffect(() => {
+    if (!isLive) return;
+    let cancelled = false;
+    fetchLiveVimeoThumb(videoId).then(url => { if (!cancelled) setLiveThumb(url); });
+    return () => { cancelled = true; };
+  }, [videoId, isLive]);
+  const thumb = poster || liveThumb || VIMEO_THUMBS[videoId] || null;
   const embedSrc = `https://player.vimeo.com/video/${videoId}?autoplay=1&badge=0&autopause=0&player_id=0&app_id=58479&title=0&byline=0&portrait=0`;
   const vimeoPageUrl = `https://vimeo.com/${videoId}`;
 
@@ -170,7 +218,7 @@ export default function VimeoEmbed({ url, className = '', aspectRatio = '16/9', 
             <img
               src={thumb}
               alt="Video thumbnail"
-              style={{ width: '100%', height: '100%', objectFit: style ? 'contain' : 'cover', display: 'block' }}
+              style={{ width: '100%', height: '100%', objectFit: style && !poster ? 'contain' : 'cover', display: 'block' }}
               onLoad={() => setThumbLoaded(true)}
               onError={() => setThumbLoaded(true)}
             />
