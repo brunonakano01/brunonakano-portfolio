@@ -1995,8 +1995,8 @@ export function EventsContent({ activeTags = [], onTagClick, initialExpandedProj
     {
       id: 'meta-connect-2026',
       title: '(01) Meta [Connect 2026]',
-      tagline: "THE RHYTHM OF A MOVIE, THE ENERGY OF A LIVE SHOW",
-      description: "At Meta Connect 2026, we showed what's next for AI and wearables. As Creative Director, I led the keynote's creative team and worked directly with Mark Zuckerberg to shape the story, the stage, and the pace of the show.\n\nWe took our cues from movies and live entertainment, not other tech conferences. We built anticipation before big reveals, gave quieter moments time to land, then brought the energy back up. Live demos were central to the story: rather than stopping to explain the technology, we let the audience see what it could do.\n\nWe brought that same approach to the stage. Working with Es Devlin, we built a living room beneath a giant curved screen and designed the set to change scenes in front of the audience.\n\nAfter the show, Mark called it \"the cleanest Connect we've ever done.\"",
+      tagline: "FROM KEYNOTE TO SHOWTIME",
+      description: "As Creative Director, I led the keynote creative team and worked directly with Mark Zuckerberg to shape the story, the stage, and the pace of the show. This year, we aimed to make the keynote less of a traditional tech keynote and more of an entertainment event and a show. We partnered with renowned set designer Es Devlin and her team to create the immersive circular screen and the rooms behind the screens, so the stage could change with the story and put the audience inside each moment.\n\nThe event was a huge success. Many people called it the best Meta keynote, and after the show, Mark called it \"the cleanest Connect we've ever done.\"",
       agency: '',
       production: '',
       tags: ['Events', 'Activation', 'Meta'],
@@ -3117,8 +3117,8 @@ export function IndexContent({ onProjectClick }: { onProjectClick?: (sectionId: 
         {
           id: 'meta-connect-2026',
           title: 'META [CONNECT 2026]',
-          tagline: "THE RHYTHM OF A MOVIE, THE ENERGY OF A LIVE SHOW",
-          description: "At Meta Connect 2026, we showed what's next for AI and wearables. As Creative Director, I led the keynote's creative team and worked directly with Mark Zuckerberg to shape the story, the stage, and the pace of the show.\n\nWe took our cues from movies and live entertainment, not other tech conferences. We built anticipation before big reveals, gave quieter moments time to land, then brought the energy back up. Live demos were central to the story: rather than stopping to explain the technology, we let the audience see what it could do.\n\nWe brought that same approach to the stage. Working with Es Devlin, we built a living room beneath a giant curved screen and designed the set to change scenes in front of the audience.\n\nAfter the show, Mark called it \"the cleanest Connect we've ever done.\"",
+          tagline: "FROM KEYNOTE TO SHOWTIME",
+          description: "As Creative Director, I led the keynote creative team and worked directly with Mark Zuckerberg to shape the story, the stage, and the pace of the show. This year, we aimed to make the keynote less of a traditional tech keynote and more of an entertainment event and a show. We partnered with renowned set designer Es Devlin and her team to create the immersive circular screen and the rooms behind the screens, so the stage could change with the story and put the audience inside each moment.\n\nThe event was a huge success. Many people called it the best Meta keynote, and after the show, Mark called it \"the cleanest Connect we've ever done.\"",
           agency: '',
           hoverImg: '/assets/mc2026-meta-logo.jpg',
           media: [
